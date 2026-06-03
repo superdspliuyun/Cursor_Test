@@ -1,80 +1,96 @@
-# LY Chat - 类 ChatGPT 对话系统
+# LY Chat - DeepSeek Powered Q&A System
 
-## 技术栈
+A ChatGPT-like conversational AI system powered by DeepSeek, featuring dual-mode (chat + reasoning), real-time streaming responses, and a sci-fi particle UI.
 
-| 层级 | 技术 |
-|------|------|
-| 前端框架 | Next.js 15 + React 19 + TypeScript |
-| 样式 | Tailwind CSS v4 + CSS Variables |
-| 状态管理 | Zustand |
-| 数据获取 | TanStack Query |
+## Tech Stack
+
+| Layer | Tech |
+|-------|------|
+| Frontend | Next.js 15 + React 19 + TypeScript |
+| Styling | Tailwind CSS v4 + CSS Variables + Dark Glass UI |
+| State | Zustand |
 | Markdown | react-markdown + remark-gfm |
-| LLM SDK | OpenAI SDK (兼容 DeepSeek) |
+| LLM SDK | OpenAI SDK (DeepSeek compatible) |
+| Backend | Python FastAPI + Uvicorn |
 
-## 项目结构
+## Project Structure
 
 ```
 ly-chat/
 ├── app/
 │   ├── api/
-│   │   └── health/
-│   │       └── route.ts       # 健康检查接口
-│   ├── globals.css            # 全局样式 + CSS 变量
-│   ├── layout.tsx             # 根布局
-│   └── page.tsx               # 首页（健康检查）
-├── lib/
-│   └── utils.ts               # 工具函数 (cn)
-├── package.json
-├── tsconfig.json
-├── next.config.ts
-├── tailwind.config.ts
-└── postcss.config.mjs
+│   │   ├── auth/route.ts              # Login authentication
+│   │   ├── chat/route.ts               # Chat proxy to backend
+│   │   ├── conversation/clear/route.ts # Clear session
+│   │   └── health/route.ts             # Health check
+│   ├── (auth)/login/page.tsx           # Login page
+│   ├── chat/
+│   │   ├── page.tsx                   # Chat page shell
+│   │   └── ChatApp.tsx                # Chat core UI
+│   ├── components/
+│   │   ├── ChatContainer.tsx           # Message list
+│   │   ├── ChatInput.tsx              # Input box
+│   │   ├── MessageBubble.tsx           # User/AI bubble
+│   │   ├── ModelSelector.tsx           # Mode switcher
+│   │   ├── ParticleBackground.tsx     # Animated particle bg
+│   │   └── ThinkingBlock.tsx          # Reasoning display
+│   ├── globals.css                     # Dark theme + glass vars
+│   └── layout.tsx                      # Root layout
+├── backend/
+│   ├── main.py                         # FastAPI entry
+│   ├── models/schemas.py               # Pydantic models
+│   ├── services/
+│   │   ├── deepseek_service.py         # DeepSeek API v3
+│   │   └── openai_service.py          # Mock service (Phase 1)
+│   ├── test_deepseek.py                # API test script
+│   ├── DEEPSEEK_API_SPEC.md            # API spec doc
+│   ├── .env                           # API Key (not tracked)
+│   ├── .env.example                    # Template
+│   └── requirements.txt
+└── package.json
 ```
 
-## 开发阶段
+## Development Phases
 
-| Phase | 内容 | 状态 |
-|-------|------|------|
-| Phase 1 | 项目创建 + 前后端接口健康测试 | ✓ 完成 |
-| Phase 2 | 前端 UI 开发（对话界面 + 思考过程展示） | 🔄 进行中 |
-| Phase 3 | 后端开发（DeepSeek Chat 接口） | 📋 待开始 |
-| Phase 4 | DeepSeek 推理模式 + 对话模型双接口集成 | 📋 待开始 |
+| Phase | Content | Status |
+|-------|---------|--------|
+| Phase 1 | Project setup + Backend skeleton + Mock endpoints | Completed |
+| Phase 2 | Frontend UI (login + chat + particle background) | Completed |
+| Phase 3 | DeepSeek API integration (deepseek-chat) | Completed |
+| Phase 4 | Dual-mode (chat/reasoner) + Thinking display + Error handling | Completed |
 
-## 快速开始
+## Quick Start
 
 ```bash
-# 安装依赖
+# Frontend
 npm install
-
-# 启动开发服务器
 npm run dev
 
-# 访问健康检查页面
+# Backend (new terminal)
+cd backend
+pip install -r requirements.txt
+python -m uvicorn main:app --port 8000
+
+# Open browser
 open http://localhost:3000
+# Login: admin / admin123
 ```
 
-## Phase 1 交付物
+## Features
 
-- [x] Next.js 项目初始化
-- [x] TypeScript 配置
-- [x] Tailwind CSS v4 配置
-- [x] `/api/health` 健康检查接口
-- [x] 前端健康检查页面
+- **Login page** with glass-morphism dark UI
+- **Chat mode** — fast responses via `deepseek-chat`
+- **Reasoner mode** — shows thinking process via `deepseek-reasoner`
+- **Real-time streaming** — SSE-powered progressive text rendering
+- **Animated particle background** — sci-fi dark theme
+- **Markdown rendering** — AI responses with code blocks support
+- **Stop generation** — abort streaming mid-response
+- **New conversation** — clears context
+- **Mode switching** — prompts confirmation before clearing history
 
-## 下一步
-
-Phase 1 完成后，进入 **Phase 2：前端 UI 开发**，包括：
-- 对话界面（消息气泡、Markdown 渲染）
-- 流式打字效果
-- DeepSeek 思考过程展示 UI
-- 会话管理（侧边栏）
-
-## 环境变量（后续阶段需要）
+## Environment Variables
 
 ```env
-# DeepSeek API Key
-DEEPSEEK_API_KEY=sk-xxxx
-
-# DeepSeek API Base URL（可选，兼容 OpenAI 格式）
-DEEPSEEK_API_BASE=https://api.deepseek.com
+# backend/.env (not committed to git)
+DEEPSEEK_API_KEY=sk-your-valid-key-here
 ```
