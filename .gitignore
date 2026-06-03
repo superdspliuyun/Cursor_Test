@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+.next/
+
+# env
+.env
+backend/.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE
+.idea/
+.vscode/
